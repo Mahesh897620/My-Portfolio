@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Unregister any stale PWA service workers in dev so offline.html never shows -->
+    <script>
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(regs => {
+            regs.forEach(r => r.unregister());
+            if (regs.length) location.reload();
+          });
+        }
+      }
+    </script>
+
+    <!-- Apply dark/light + color theme synchronously — prevents white flash before React hydrates -->
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (theme === 'dark' || (!theme && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+          var colorTheme = localStorage.getItem('portfolio-color-theme');
+          if (colorTheme) {
+            document.documentElement.setAttribute('data-color-theme', colorTheme);
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+
+    <!-- ── Primary SEO ── -->
+    <title>Mahesh Thatiparthi | Full-Stack Developer &amp; AI Enthusiast</title>
+    <meta name="description"
+          content="Portfolio of Mahesh Thatiparthi — Full-Stack Developer based in India. Building fast, accessible web apps with React, Node.js, and AI integrations." />
+    <meta name="author"   content="Mahesh Thatiparthi" />
+    <meta name="keywords" content="Full-Stack Developer, React, Node.js, AI, Portfolio, India, Mahesh Thatiparthi" />
+    <meta name="robots"   content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://mahesh-portfolio.web.app/" />
+
+    <!-- ── Favicons ── -->
+    <link rel="icon"             type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon"   type="image/x-icon"  href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180"       href="/apple-touch-icon.png" />
+    <meta name="theme-color"             content="#7c3aed" />
+    <meta name="theme-color"             content="#7c3aed" media="(prefers-color-scheme: dark)" />
+    <meta name="msapplication-TileColor" content="#7c3aed" />
+
+    <!-- ── Open Graph ── -->
+    <meta property="og:type"        content="website" />
+    <meta property="og:url"         content="https://mahesh-portfolio.web.app/" />
+    <meta property="og:title"       content="Mahesh Thatiparthi | Full-Stack Developer" />
+    <meta property="og:description" content="Portfolio of Mahesh Thatiparthi — building fast, accessible web apps with React, Node.js, and AI integrations." />
+    <meta property="og:image"       content="https://mahesh-portfolio.web.app/og-image.png" />
+    <meta property="og:image:width"  content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale"      content="en_US" />
+    <meta property="og:site_name"   content="Mahesh Thatiparthi | Portfolio" />
+
+    <!-- ── Twitter Card ── -->
+    <meta name="twitter:card"        content="summary_large_image" />
+    <meta name="twitter:creator"     content="@mahesh_dev" />
+    <meta name="twitter:title"       content="Mahesh Thatiparthi | Full-Stack Developer" />
+    <meta name="twitter:description" content="Portfolio of Mahesh Thatiparthi — React, Node.js, AI." />
+    <meta name="twitter:image"       content="https://mahesh-portfolio.web.app/og-image.png" />
+
+    <!-- ── Performance: early networking hints ── -->
+    <link rel="preconnect"  href="https://fonts.googleapis.com" />
+    <link rel="preconnect"  href="https://fonts.gstatic.com" crossorigin />
+    <link rel="dns-prefetch" href="https://api.github.com" />
+    <link rel="dns-prefetch" href="https://github-readme-stats.vercel.app" />
+    <link rel="dns-prefetch" href="https://streak-stats.demolab.com" />
+    <link rel="dns-prefetch" href="https://github-readme-activity-graph.vercel.app" />
+    <link rel="dns-prefetch" href="https://api.emailjs.com" />
+    <link rel="dns-prefetch" href="https://dev.to" />
+
+    <!--
+      Non-render-blocking font loading:
+      1. Preload the stylesheet so the browser discovers it early.
+      2. onload flips rel to "stylesheet" once the CSS is fetched.
+      3. <noscript> covers JS-disabled environments.
+      Removes Inter wght@300 (rarely used) to shave ~6 KB from font payload.
+    -->
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" />
+    </noscript>
+
+    <!-- ── Structured data (JSON-LD) — helps Google rich results ── -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Mahesh Thatiparthi",
+      "url": "https://mahesh-portfolio.web.app/",
+      "jobTitle": "Full-Stack Developer",
+      "description": "Full-Stack Developer based in India specialising in React, Node.js, and AI integrations.",
+      "knowsAbout": ["React", "Node.js", "TypeScript", "Python", "AI Integration", "Web Development"],
+      "sameAs": [
+        "https://github.com/Mahesh897620",
+        "https://www.linkedin.com/in/mahesh-thatiparthi-8a9428315/"
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "IN"
+      }
+    }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

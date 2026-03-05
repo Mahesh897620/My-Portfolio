@@ -1,0 +1,317 @@
+/* Google Fonts loaded non-blocking in index.html — no duplicate @import here */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CSS Custom-Property Theme System
+   Each data-color-theme value redefines all --p* and --accent variables.
+   Tailwind's `primary-*` and `accent` color classes reference these vars
+   (see tailwind.config.js), so every UI element updates instantly.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 🌊 Ocean Blue (default) ─────────────────────────────────────────────── */
+:root,
+html[data-color-theme="ocean"] {
+  --p50:  239 246 255;
+  --p100: 219 234 254;
+  --p200: 191 219 254;
+  --p300: 147 197 253;
+  --p400: 96  165 250;
+  --p500: 59  130 246;
+  --p600: 37  99  235;
+  --p700: 29  78  216;
+  --p800: 30  64  175;
+  --p900: 30  58  138;
+  --accent: 99 102 241;
+
+  /* Gradient stop hex values used in non-Tailwind CSS (glow ring, hero text) */
+  --grad-from:   #60a5fa;
+  --grad-mid:    #818cf8;
+  --grad-to:     #a78bfa;
+  --glow-a:      #3b82f6;
+  --glow-b:      #6366f1;
+  --glow-c:      #a78bfa;
+  --glow-d:      #38bdf8;
+}
+
+/* ── 🌌 Midnight Purple ───────────────────────────────────────────────────── */
+html[data-color-theme="purple"] {
+  --p50:  245 243 255;
+  --p100: 237 233 254;
+  --p200: 221 214 254;
+  --p300: 196 181 253;
+  --p400: 167 139 250;
+  --p500: 139 92  246;
+  --p600: 124 58  237;
+  --p700: 109 40  217;
+  --p800: 91  33  182;
+  --p900: 76  29  149;
+  --accent: 217 70 239;
+
+  --grad-from:   #a78bfa;
+  --grad-mid:    #c084fc;
+  --grad-to:     #e879f9;
+  --glow-a:      #8b5cf6;
+  --glow-b:      #a855f7;
+  --glow-c:      #d946ef;
+  --glow-d:      #7c3aed;
+}
+
+/* ── 🌿 Forest Green ─────────────────────────────────────────────────────── */
+html[data-color-theme="forest"] {
+  --p50:  236 253 245;
+  --p100: 209 250 229;
+  --p200: 167 243 208;
+  --p300: 110 231 183;
+  --p400: 52  211 153;
+  --p500: 16  185 129;
+  --p600: 5   150 105;
+  --p700: 4   120 87;
+  --p800: 6   95  70;
+  --p900: 6   78  59;
+  --accent: 20 184 166;
+
+  --grad-from:   #34d399;
+  --grad-mid:    #2dd4bf;
+  --grad-to:     #22d3ee;
+  --glow-a:      #10b981;
+  --glow-b:      #14b8a6;
+  --glow-c:      #06b6d4;
+  --glow-d:      #34d399;
+}
+
+/* ── 🌅 Sunset Orange ────────────────────────────────────────────────────── */
+html[data-color-theme="sunset"] {
+  --p50:  255 247 237;
+  --p100: 255 237 213;
+  --p200: 254 215 170;
+  --p300: 253 186 116;
+  --p400: 251 146 60;
+  --p500: 249 115 22;
+  --p600: 234 88  12;
+  --p700: 194 65  12;
+  --p800: 154 52  18;
+  --p900: 124 45  18;
+  --accent: 245 158 11;
+
+  --grad-from:   #fb923c;
+  --grad-mid:    #f97316;
+  --grad-to:     #fbbf24;
+  --glow-a:      #f97316;
+  --glow-b:      #f59e0b;
+  --glow-c:      #ef4444;
+  --glow-d:      #fb923c;
+}
+
+/* ── 🌑 Classic Dark (Sky mono) ──────────────────────────────────────────── */
+html[data-color-theme="classic"] {
+  --p50:  240 249 255;
+  --p100: 224 242 254;
+  --p200: 186 230 253;
+  --p300: 125 211 252;
+  --p400: 56  189 248;
+  --p500: 14  165 233;
+  --p600: 2   132 199;
+  --p700: 3   105 161;
+  --p800: 7   89  133;
+  --p900: 12  74  110;
+  --accent: 168 85 247;
+
+  --grad-from:   #38bdf8;
+  --grad-mid:    #818cf8;
+  --grad-to:     #a78bfa;
+  --glow-a:      #0ea5e9;
+  --glow-b:      #6366f1;
+  --glow-c:      #a855f7;
+  --glow-d:      #38bdf8;
+}
+
+/* ── Smooth transition when switching themes ─────────────────────────────── */
+html {
+  transition:
+    color            0.35s ease,
+    background-color 0.35s ease;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white text-slate-900 font-sans antialiased transition-colors duration-300
+           dark:bg-dark dark:text-white;
+  }
+
+  ::selection {
+    @apply bg-primary-600 text-white;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-lg bg-primary-600 text-white font-semibold
+           hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500
+           focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-dark
+           transition-all duration-200;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-lg
+           border border-primary-500 dark:border-primary-600
+           text-primary-600 dark:text-primary-400 font-semibold
+           hover:bg-primary-600 hover:border-primary-600 hover:text-white
+           focus:outline-none focus:ring-2 focus:ring-primary-500
+           focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-dark
+           transition-all duration-200;
+  }
+
+  /* Adaptive heading — dark text in light mode, white in dark mode */
+  .section-heading {
+    @apply text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4;
+  }
+
+  .section-subheading {
+    @apply text-slate-500 dark:text-slate-400 text-lg mb-12 max-w-2xl;
+  }
+
+  /* Adaptive card — white surface in light mode, dark surface in dark mode */
+  .card {
+    @apply bg-white dark:bg-slate-800/50 backdrop-blur-sm
+           border border-slate-200 dark:border-slate-700/50 rounded-xl p-6
+           shadow-sm dark:shadow-none
+           hover:border-primary-500/40 dark:hover:border-primary-600/50
+           hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-all duration-300;
+  }
+}
+
+/* ── Scroll-reveal utilities ─────────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-44px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-left.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.reveal-right {
+  opacity: 0;
+  transform: translateX(44px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-right.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Stagger helper — set on children, parent drives .visible */
+.reveal-stagger > * {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-stagger.visible > *:nth-child(1)  { opacity:1; transform:translateY(0); transition-delay:0s;    }
+.reveal-stagger.visible > *:nth-child(2)  { opacity:1; transform:translateY(0); transition-delay:.1s;  }
+.reveal-stagger.visible > *:nth-child(3)  { opacity:1; transform:translateY(0); transition-delay:.18s; }
+.reveal-stagger.visible > *:nth-child(4)  { opacity:1; transform:translateY(0); transition-delay:.26s; }
+.reveal-stagger.visible > *:nth-child(5)  { opacity:1; transform:translateY(0); transition-delay:.34s; }
+.reveal-stagger.visible > *:nth-child(6)  { opacity:1; transform:translateY(0); transition-delay:.42s; }
+.reveal-stagger.visible > *:nth-child(7)  { opacity:1; transform:translateY(0); transition-delay:.50s; }
+.reveal-stagger.visible > *:nth-child(8)  { opacity:1; transform:translateY(0); transition-delay:.58s; }
+
+/* Photo glow ring — uses theme CSS vars so it updates on theme switch */
+.photo-glow-ring {
+  background: conic-gradient(
+    from 0deg,
+    var(--glow-a) 0%,
+    var(--glow-b) 25%,
+    var(--glow-c) 50%,
+    var(--glow-d) 75%,
+    var(--glow-a) 100%
+  );
+}
+.photo-glow-blur {
+  background: conic-gradient(
+    from 0deg,
+    var(--glow-a) 0%,
+    var(--glow-b) 25%,
+    var(--glow-c) 50%,
+    var(--glow-d) 75%,
+    var(--glow-a) 100%
+  );
+  filter: blur(14px);
+  opacity: 0.55;
+  transition: background 0.35s ease;
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary-400 to-accent;
+  }
+
+  .text-gradient-hero {
+    background: linear-gradient(135deg, var(--grad-from) 0%, var(--grad-mid) 50%, var(--grad-to) 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer 3s linear infinite;
+    transition: background 0.35s ease;
+  }
+
+  .blob {
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    animation: blobMorph 10s ease-in-out infinite;
+  }
+
+  .blob-2 {
+    border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+    animation: blobMorph 14s ease-in-out infinite reverse;
+  }
+
+  .blob-3 {
+    border-radius: 50% 50% 30% 70% / 50% 70% 30% 50%;
+    animation: blobMorph 12s ease-in-out infinite 3s;
+  }
+}
+
+@keyframes blobMorph {
+  0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+  25%       { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+  50%       { border-radius: 50% 60% 30% 60% / 30% 50% 60% 40%; }
+  75%       { border-radius: 40% 30% 60% 50% / 60% 40% 50% 30%; }
+}
+
+/* ── Custom cursor: hide native cursor on fine-pointer devices ── */
+@media (pointer: fine) {
+  html,
+  body {
+    cursor: none !important;
+  }
+}
+
+/* ── Custom cursor animations ────────────────────────────────────────────── */
+@keyframes cursorBurst {
+  0%   { transform: translate(-50%, -50%) scale(0.3); opacity: 0.9; }
+  60%  { transform: translate(-50%, -50%) scale(1.8); opacity: 0.4; }
+  100% { transform: translate(-50%, -50%) scale(2.6); opacity: 0;   }
+}
+.cursor-burst-active {
+  animation: cursorBurst 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

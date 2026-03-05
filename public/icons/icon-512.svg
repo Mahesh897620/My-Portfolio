@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Background -->
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <!-- Safe zone circle for maskable (80% of 512 = 410) -->
+  <circle cx="256" cy="256" r="205" fill="url(#inner)" opacity="0.15"/>
+  <!-- Code brackets -->
+  <text x="256" y="340" font-family="monospace,ui-monospace" font-size="240" font-weight="900"
+        text-anchor="middle" fill="white" opacity="0.95">&lt;/&gt;</text>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <radialGradient id="inner" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="white"/>
+      <stop offset="100%" stop-color="transparent"/>
+    </radialGradient>
+  </defs>
+</svg>

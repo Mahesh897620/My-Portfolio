@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# Block bots from build output / CI artefacts that may be accessible
+Disallow: /dist/
+Disallow: /.env
+Disallow: /.git/
+
+Sitemap: https://mahesh-portfolio.web.app/sitemap.xml
