@@ -1,59 +1,51 @@
-/**
- * ThemeContext — provides:
- *   isDark / toggleDark        — light ↔ dark mode
- *   colorTheme / setColorTheme — one of the 5 named colour themes
- *
- * Color theme is stored in localStorage under `portfolio-color-theme`
- * and applied immediately as a `data-color-theme` attribute on <html>.
- * CSS custom properties in index.css pick it up and recolour the UI.
- */
-import { createContext, useContext, useState, useEffect, useCallback } from 'react'
-import useDarkMode from '../hooks/useDarkMode'
-import { COLOR_THEMES, DEFAULT_THEME_ID, LS_KEY } from '../constants/themes'
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 
-const ThemeContext = createContext({
-  isDark:         true,
-  toggleDark:     () => {},
-  colorTheme:     DEFAULT_THEME_ID,
-  setColorTheme:  () => {},
-  colorThemeObj:  COLOR_THEMES[0],
-})
+const ThemeContext = createContext();
 
-export function ThemeProvider({ children }) {
-  const [isDark, toggleDark] = useDarkMode()
+export const ThemeProvider = ({ children }) => {
+  const [theme, setTheme] = useState('dark');
+  const [colorTheme, setColorTheme] = useState('cyan');
 
-  // ── Colour theme ────────────────────────────────────────────────────────
-  const [colorTheme, _setColorTheme] = useState(() => {
-    try {
-      const saved = localStorage.getItem(LS_KEY)
-      if (saved && COLOR_THEMES.some((t) => t.id === saved)) return saved
-    } catch (_e) { /* storage unavailable */ }
-    return DEFAULT_THEME_ID
-  })
-
-  // Apply immediately on mount and on every change
   useEffect(() => {
-    document.documentElement.setAttribute('data-color-theme', colorTheme)
-  }, [colorTheme])
+    const storedTheme = localStorage.getItem('theme');
+    const storedColorTheme = localStorage.getItem('colorTheme');
+    if (storedTheme) setTheme(storedTheme);
+    if (storedColorTheme) setColorTheme(storedColorTheme);
+  }, []);
 
-  const setColorTheme = useCallback((id) => {
-    if (!COLOR_THEMES.some((t) => t.id === id)) return
-    _setColorTheme(id)
-    try { localStorage.setItem(LS_KEY, id) } catch (_e) { /* storage unavailable */ }
-  }, [])
+  useEffect(() => {
+    const root = window.document.documentElement;
+    root.classList.remove('light', 'dark');
+    root.classList.add(theme);
+    localStorage.setItem('theme', theme);
+  }, [theme]);
 
-  const colorThemeObj = COLOR_THEMES.find((t) => t.id === colorTheme) ?? COLOR_THEMES[0]
+  useEffect(() => {
+    const root = window.document.documentElement;
+    root.setAttribute('data-color-theme', colorTheme);
+    localStorage.setItem('colorTheme', colorTheme);
+  }, [colorTheme]);
+
+  const value = useMemo(() => ({
+    theme,
+    setTheme,
+    colorTheme,
+    setColorTheme,
+    toggleTheme: () => setTheme(prev => (prev === 'dark' ? 'light' : 'dark')),
+  }), [theme, colorTheme]);
 
   return (
-    <ThemeContext.Provider value={{ isDark, toggleDark, colorTheme, setColorTheme, colorThemeObj }}>
+    <ThemeContext.Provider value={value}>
       {children}
     </ThemeContext.Provider>
-  )
-}
+  );
+};
 
-// eslint-disable-next-line react-refresh/only-export-components
-export function useTheme() {
-  const ctx = useContext(ThemeContext)
-  if (ctx === undefined) throw new Error('useTheme must be used inside a <ThemeProvider>')
-  return ctx
-}
+export const useTheme = () => {
+  const context = useContext(ThemeContext);
+  if (context === undefined) {
+    throw new Error('useTheme must be used within a ThemeProvider');
+  }
+  return context;
+};
+

@@ -1,205 +1,205 @@
-import { useState } from 'react'
-import useScrollPosition from '../hooks/useScrollPosition'
-import useActiveSection from '../hooks/useActiveSection'
-import { scrollToSection } from '../utils/helpers'
-import { personalInfo } from '../constants/data'
-import { useTheme } from '../context/ThemeContext'
-import useVisitorCount from '../hooks/useVisitorCount'
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Sun, Moon, X, Menu } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
+import useScrollPosition from '../hooks/useScrollPosition';
+import useActiveSection from '../hooks/useActiveSection';
+import { scrollToSection } from '../utils/helpers';
 
 const NAV_SECTIONS = [
-  { label: 'Home',       id: 'home'       },
-  { label: 'About',      id: 'about'      },
-  { label: 'Skills',     id: 'skills'     },
-  { label: 'Projects',   id: 'projects'   },
-  { label: 'GitHub',     id: 'github'     },
-  { label: 'Experience', id: 'experience' },
+  { label: 'Home', id: 'home' },
+  { label: 'About', id: 'about' },
+  { label: 'Skills', id: 'skills' },
+  { label: 'Projects', id: 'projects' },
   { label: 'Achievements', id: 'achievements' },
-  { label: 'Contact',    id: 'contact'    },
-]
+  { label: 'Contact', id: 'contact' },
+];
+const SECTION_IDS = NAV_SECTIONS.map((s) => s.id);
+const COLOR_OPTIONS = ['cyan', 'purple', 'green', 'pink'];
 
-const SECTION_IDS = NAV_SECTIONS.map((s) => s.id)
-
-// ── Icons ──────────────────────────────────────────────────────────────────
-function SunIcon() {
+const NavLink = ({ id, label, activeSection, onClick }) => {
+  const isActive = activeSection === id;
   return (
-    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2}
-         strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41
-               M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-    </svg>
-  )
-}
+    <button
+      onClick={() => onClick(id)}
+      className="relative px-3 py-2 text-sm font-medium transition-colors duration-300 text-text-secondary hover:text-text-primary focus:outline-none"
+    >
+      <span className="relative z-10">{label}</span>
+      {isActive && (
+        <motion.div
+          layoutId="active-nav-link"
+          className="absolute bottom-0 left-0 right-0 h-0.5 bg-neon-cyan"
+          transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+        />
+      )}
+    </button>
+  );
+};
 
-function MoonIcon() {
+const Logo = () => (
+  <button
+    onClick={() => scrollToSection('home')}
+    className="relative text-2xl font-mono font-bold text-neon-cyan glitch-text"
+    data-text="<MT />"
+  >
+    &lt;MT /&gt;
+  </button>
+);
+
+const ThemeSwitcher = () => {
+  const { colorTheme, setColorTheme, theme, toggleTheme } = useTheme();
+
   return (
-    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2}
-         strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-      <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
-    </svg>
-  )
-}
+    <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 p-1 rounded-full bg-bg-secondary">
+        {COLOR_OPTIONS.map((color) => (
+          <button
+            key={color}
+            onClick={() => setColorTheme(color)}
+            className={`w-4 h-4 rounded-full transition-transform duration-200 ${
+              colorTheme === color ? 'scale-125' : 'scale-100 hover:scale-110'
+            }`}
+            style={{ backgroundColor: `var(--neon-${color})` }}
+            aria-label={`Switch to ${color} theme`}
+          />
+        ))}
+      </div>
+      <button
+        onClick={toggleTheme}
+        className="p-2 rounded-full text-text-secondary hover:text-text-primary hover:bg-bg-secondary transition-colors"
+        aria-label="Toggle dark/light mode"
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={theme}
+            initial={{ y: -20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 20, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          </motion.div>
+        </AnimatePresence>
+      </button>
+    </div>
+  );
+};
 
-// ── Navbar ─────────────────────────────────────────────────────────────────
+const MobileMenu = ({ isOpen, closeMenu }) => {
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: { staggerChildren: 0.1, delayChildren: 0.2 },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: { y: 0, opacity: 1 },
+  };
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-40 bg-bg-primary/90 backdrop-blur-lg"
+        >
+          <motion.ul
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            exit="hidden"
+            className="flex flex-col items-center justify-center h-full gap-8"
+          >
+            {NAV_SECTIONS.map((section) => (
+              <motion.li key={section.id} variants={itemVariants}>
+                <button
+                  onClick={() => {
+                    scrollToSection(section.id);
+                    closeMenu();
+                  }}
+                  className="text-3xl font-mono text-text-primary"
+                >
+                  {section.label}
+                </button>
+              </motion.li>
+            ))}
+          </motion.ul>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+const NAV_ANCHOR_SECTIONS = NAV_SECTIONS;
+
 export default function Navbar() {
-  const { isDark, toggleDark } = useTheme()
-  const [menuOpen, setMenuOpen] = useState(false)
-  const scrollY       = useScrollPosition()
-  const activeSection = useActiveSection(SECTION_IDS)
-  const scrolled      = scrollY > 60
-  const { count: liveCount, isReady: liveReady } = useVisitorCount()
-
-  // First name only for mobile logo brevity
-  const firstName = personalInfo.name.split(' ')[0]
+  const [menuOpen, setMenuOpen] = useState(false);
+  const scrollY = useScrollPosition();
+  const activeSection = useActiveSection(SECTION_IDS);
+  const hasScrolled = scrollY > 50;
 
   const handleNavClick = (id) => {
-    scrollToSection(id)
-    setMenuOpen(false)
-  }
+    scrollToSection(id);
+    setMenuOpen(false);
+  };
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled
-          ? 'bg-white/75 dark:bg-slate-900/80 backdrop-blur-xl shadow-lg shadow-black/5 dark:shadow-black/40 border-b border-slate-200/60 dark:border-slate-700/50'
-          : 'bg-transparent'
-      }`}
-    >
-      <nav className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-
-          {/* ── Logo ── */}
-          <button
-            onClick={() => handleNavClick('home')}
-            className="flex items-center gap-2.5 group focus:outline-none"
-            aria-label="Go to top"
-          >
-            <span className="text-lg font-extrabold font-mono text-gradient leading-none">
-              &lt;MT /&gt;
-            </span>
-            <span className="hidden sm:block text-sm font-semibold text-slate-600 dark:text-slate-300
-                             group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-200">
-              {personalInfo.name}
-            </span>
-            <span className="sm:hidden text-sm font-semibold text-slate-600 dark:text-slate-300
-                             group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-200">
-              {firstName}
-            </span>
-          </button>
-
-          {/* ── Desktop links ── */}
-          <ul className="hidden lg:flex items-center gap-0.5">
-            {NAV_SECTIONS.map(({ label, id }) => {
-              const isActive = activeSection === id
-              return (
-                <li key={id}>
-                  <button
-                    onClick={() => handleNavClick(id)}
-                    className={`relative px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200
-                      focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
-                      isActive
-                        ? 'text-primary-600 dark:text-primary-400'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {label}
-                    {/* Active underline indicator */}
-                    <span
-                      className={`absolute bottom-0.5 left-3.5 right-3.5 h-0.5 rounded-full bg-primary-500
-                                  transition-all duration-300 ${isActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0'}`}
-                    />
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-
-          {/* ── Right controls ── */}
-          <div className="flex items-center gap-1.5">
-
-            {/* ── Live visitor badge ── */}
-            {liveReady && liveCount > 0 && (
-              <div
-                title={`${liveCount} ${liveCount === 1 ? 'person' : 'people'} viewing this portfolio right now`}
-                className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium
-                           bg-emerald-50 dark:bg-emerald-900/25
-                           border border-emerald-200 dark:border-emerald-700/50
-                           text-emerald-700 dark:text-emerald-300
-                           select-none cursor-default"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                {liveCount} {liveCount === 1 ? 'person' : 'people'} viewing
-              </div>
-            )}
-            {/* Dark / Light toggle */}
-            <button
-              onClick={toggleDark}
-              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="p-2 rounded-lg text-slate-500 dark:text-slate-400
-                         hover:text-slate-900 dark:hover:text-white
-                         hover:bg-slate-100 dark:hover:bg-slate-700/60
-                         focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500
-                         transition-all duration-200"
-            >
-              <span className="transition-transform duration-300 block" style={{ transform: isDark ? 'rotate(0deg)' : 'rotate(180deg)' }}>
-                {isDark ? <SunIcon /> : <MoonIcon />}
-              </span>
-            </button>
-
-            {/* Hamburger — mobile / tablet */}
-            <button
-              className="lg:hidden p-2 rounded-lg text-slate-500 dark:text-slate-400
-                         hover:text-slate-900 dark:hover:text-white
-                         hover:bg-slate-100 dark:hover:bg-slate-700/60
-                         focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500
-                         transition-all duration-200"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={menuOpen}
-            >
-              {/* Animated 3-bar → X */}
-              <div className="w-5 h-4 flex flex-col justify-between">
-                <span className={`block h-0.5 w-5 bg-current rounded-full origin-left
-                                  transition-all duration-300 ${menuOpen ? 'rotate-45 translate-y-px' : ''}`} />
-                <span className={`block h-0.5 bg-current rounded-full
-                                  transition-all duration-300 ${menuOpen ? 'w-0 opacity-0' : 'w-5 opacity-100'}`} />
-                <span className={`block h-0.5 w-5 bg-current rounded-full origin-left
-                                  transition-all duration-300 ${menuOpen ? '-rotate-45 -translate-y-px' : ''}`} />
-              </div>
-            </button>
-          </div>
-        </div>
-      </nav>
-
-      {/* ── Mobile / tablet drawer ── */}
-      <div
-        className={`lg:hidden overflow-hidden transition-all duration-300 ease-in-out
-                    ${menuOpen ? 'max-h-[26rem] opacity-100' : 'max-h-0 opacity-0'}`}
+    <>
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+          hasScrolled ? 'bg-black/40 backdrop-blur-md' : ''
+        }`}
       >
-        <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200/60 dark:border-slate-700/50">
-          <ul className="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-1">
-            {NAV_SECTIONS.map(({ label, id }) => {
-              const isActive = activeSection === id
-              return (
-                <li key={id}>
-                  <button
-                    onClick={() => handleNavClick(id)}
-                    className={`w-full text-left px-4 py-2.5 rounded-lg text-sm font-medium
-                                transition-all duration-200 focus:outline-none focus-visible:ring-2
-                                focus-visible:ring-primary-500 ${
-                      isActive
-                        ? 'text-primary-600 dark:text-primary-400 bg-primary-50 dark:bg-primary-600/10'
-                        : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700/50'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      </div>
-    </header>
-  )
+        <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-20">
+            <div className="flex-shrink-0">
+              <Logo />
+            </div>
+
+            <div className="hidden md:block">
+              <div className="flex items-center space-x-2">
+                {NAV_ANCHOR_SECTIONS.map((section) => (
+                  <NavLink
+                    key={section.id}
+                    id={section.id}
+                    label={section.label}
+                    activeSection={activeSection}
+                    onClick={handleNavClick}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="hidden md:block">
+              <ThemeSwitcher />
+            </div>
+
+            <div className="md:hidden flex items-center">
+              <button
+                onClick={() => setMenuOpen(!menuOpen)}
+                className="p-2 rounded-md text-text-secondary hover:text-text-primary focus:outline-none z-50"
+                aria-label="Toggle menu"
+              >
+                {menuOpen ? <X size={24} /> : <Menu size={24} />}
+              </button>
+            </div>
+          </div>
+        </nav>
+        <motion.div
+          className="h-0.5 bg-neon-cyan shadow-glow-cyan"
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: hasScrolled ? 1 : 0 }}
+          transition={{ duration: 0.5, ease: 'circOut' }}
+          style={{ transformOrigin: 'center' }}
+        />
+      </header>
+      <MobileMenu isOpen={menuOpen} closeMenu={() => setMenuOpen(false)} />
+    </>
+  );
 }
+

@@ -11,42 +11,39 @@ import { useState, useEffect } from 'react'
  */
 export default function useTypewriter(
   words,
-  { typeSpeed = 75, deleteSpeed = 45, pauseMs = 1800 } = {}
+  { typeSpeed = 100, deleteSpeed = 50, pauseMs = 1500 } = {}
 ) {
-  const [index, setIndex]         = useState(0)
-  const [subIndex, setSubIndex]   = useState(0)
+  const [index, setIndex] = useState(0)
+  const [text, setText] = useState('')
   const [isDeleting, setIsDeleting] = useState(false)
-  const [isPaused, setIsPaused]   = useState(false)
 
   useEffect(() => {
-    if (!words.length) return
-    const word = words[index]
+    const currentWord = words[index]
 
-    // Pause at full word before deleting
-    if (isPaused) {
-      const t = setTimeout(() => { setIsPaused(false); setIsDeleting(true) }, pauseMs)
-      return () => clearTimeout(t)
+    if (isDeleting) {
+      if (text.length > 0) {
+        const timeout = setTimeout(() => {
+          setText(currentWord.substring(0, text.length - 1))
+        }, deleteSpeed)
+        return () => clearTimeout(timeout)
+      } else {
+        setIsDeleting(false)
+        setIndex((prevIndex) => (prevIndex + 1) % words.length)
+      }
+    } else {
+      if (text.length < currentWord.length) {
+        const timeout = setTimeout(() => {
+          setText(currentWord.substring(0, text.length + 1))
+        }, typeSpeed)
+        return () => clearTimeout(timeout)
+      } else {
+        const timeout = setTimeout(() => {
+          setIsDeleting(true)
+        }, pauseMs)
+        return () => clearTimeout(timeout)
+      }
     }
+  }, [text, isDeleting, index, words, typeSpeed, deleteSpeed, pauseMs])
 
-    // Finished typing → pause
-    if (!isDeleting && subIndex === word.length) {
-      setIsPaused(true)
-      return
-    }
-
-    // Finished deleting → advance to next word
-    if (isDeleting && subIndex === 0) {
-      setIsDeleting(false)
-      setIndex((prev) => (prev + 1) % words.length)
-      return
-    }
-
-    const t = setTimeout(
-      () => setSubIndex((prev) => prev + (isDeleting ? -1 : 1)),
-      isDeleting ? deleteSpeed : typeSpeed
-    )
-    return () => clearTimeout(t)
-  }, [subIndex, isDeleting, isPaused, index, words, typeSpeed, deleteSpeed, pauseMs])
-
-  return words[index]?.slice(0, subIndex) ?? ''
+  return text
 }

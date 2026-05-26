@@ -6,6 +6,11 @@ dist-ssr
 .env.*
 !.env.example
 
+# Firebase / Node
+functions/node_modules/
+.firebase/
+.firebaserc
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

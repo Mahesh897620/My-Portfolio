@@ -4,12 +4,25 @@ import { useEffect, useState } from 'react'
  * LoadingScreen
  * Displays for `holdMs` (default 2000ms), then fades out over `fadeMs` (700ms),
  * then calls onDone() so the parent can unmount it entirely.
+ * Stores "hasVisited" in sessionStorage — skips on subsequent page navigations.
  */
 export default function LoadingScreen({ onDone, holdMs = 2000, fadeMs = 700 }) {
   const [fading,   setFading]   = useState(false)
   const [progress, setProgress] = useState(0)
+  const [shouldShow, setShouldShow] = useState(true)
 
   useEffect(() => {
+    // Check if user has visited before (this session)
+    const hasVisited = sessionStorage.getItem('hasVisited')
+    if (hasVisited) {
+      setShouldShow(false)
+      onDone?.()
+      return
+    }
+
+    // Mark as visited for future navigations
+    sessionStorage.setItem('hasVisited', 'true')
+
     // Kick off the progress bar on the next frame so CSS transition fires
     const rafId = requestAnimationFrame(() => setProgress(100))
 
@@ -27,6 +40,7 @@ export default function LoadingScreen({ onDone, holdMs = 2000, fadeMs = 700 }) {
   }, [holdMs, fadeMs, onDone])
 
   return (
+    !shouldShow ? null :
     <div
       aria-hidden="true"
       style={{ transition: `opacity ${fadeMs}ms ease` }}
@@ -112,5 +126,5 @@ export default function LoadingScreen({ onDone, holdMs = 2000, fadeMs = 700 }) {
         </p>
       </div>
     </div>
-  )
+    )
 }

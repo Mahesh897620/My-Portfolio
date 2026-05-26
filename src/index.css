@@ -1,6 +1,45 @@
 /* Google Fonts loaded non-blocking in index.html — no duplicate @import here */
 
 /* ═══════════════════════════════════════════════════════════════════════════
+   CYBERPUNK THEME SYSTEM
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Neon Colors */
+  --neon-cyan: #00f5ff;
+  --neon-purple: #bf00ff;
+  --neon-green: #00ff88;
+  --neon-pink: #ff006e;
+
+  /* Background Layers */
+  --bg-primary: #f0f2f5; /* Light mode background */
+  --bg-secondary: #ffffff;
+  --bg-card: #ffffff;
+
+  /* Text */
+  --text-primary: #1a202c; /* Light mode text */
+  --text-secondary: #4a5568;
+  --text-muted: #718096;
+
+  /* Glow Utilities */
+  --glow-cyan: 0 0 20px rgba(0, 245, 255, 0.4);
+  --glow-purple: 0 0 20px rgba(191, 0, 255, 0.4);
+}
+
+.dark {
+  /* Background Layers */
+  --bg-primary: #020408;
+  --bg-secondary: #060d1a;
+  --bg-card: #0a1628;
+
+  /* Text */
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #475569;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
    CSS Custom-Property Theme System
    Each data-color-theme value redefines all --p* and --accent variables.
    Tailwind's `primary-*` and `accent` color classes reference these vars

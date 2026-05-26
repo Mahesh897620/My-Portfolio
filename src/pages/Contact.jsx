@@ -1,394 +1,301 @@
 import { useState, useRef } from 'react'
+import { motion } from 'framer-motion'
+import { QRCodeSVG as QRCode } from 'qrcode.react'
 import emailjs from '@emailjs/browser'
 import toast from 'react-hot-toast'
+import { Copy, Check, Download, Mail, Github, Linkedin, MapPin, Send, Loader } from 'lucide-react'
 import { personalInfo } from '../constants/data'
 import { trackContactSubmit } from '../lib/analytics'
-import {
-  FaEnvelope, FaPhone, FaMapMarkerAlt, FaLinkedin, FaGithub,
-  FaPaperPlane, FaCheck,
-} from 'react-icons/fa'
-import { HeadingReveal, FadeUp, StaggerList, StaggerItem, SlideIn } from '../components/Animate'
 
-// ── Contact info cards data ────────────────────────────────────────────────────
-const contactCards = [
-  {
-    icon: FaEnvelope,
-    label: 'Email',
-    value: personalInfo.email,
-    href: `mailto:${personalInfo.email}`,
-    color: 'from-blue-500 to-cyan-500',
-    bg: 'bg-blue-50 dark:bg-blue-900/20',
-    border: 'border-blue-200 dark:border-blue-700/50',
-  },
-  {
-    icon: FaPhone,
-    label: 'Phone',
-    value: personalInfo.phone,
-    href: `tel:${personalInfo.phone}`,
-    color: 'from-emerald-500 to-teal-500',
-    bg: 'bg-emerald-50 dark:bg-emerald-900/20',
-    border: 'border-emerald-200 dark:border-emerald-700/50',
-  },
-  {
-    icon: FaMapMarkerAlt,
-    label: 'Location',
-    value: personalInfo.location,
-    href: null,
-    color: 'from-orange-500 to-yellow-500',
-    bg: 'bg-orange-50 dark:bg-orange-900/20',
-    border: 'border-orange-200 dark:border-orange-700/50',
-  },
-  {
-    icon: FaLinkedin,
-    label: 'LinkedIn',
-    value: 'mahesh-thatiparthi-8a9428315',
-    href: personalInfo.social.linkedin,
-    color: 'from-sky-500 to-blue-600',
-    bg: 'bg-sky-50 dark:bg-sky-900/20',
-    border: 'border-sky-200 dark:border-sky-700/50',
-  },
-  {
-    icon: FaGithub,
-    label: 'GitHub',
-    value: 'Mahesh897620',
-    href: personalInfo.social.github,
-    color: 'from-slate-600 to-slate-800',
-    bg: 'bg-slate-100 dark:bg-slate-800/40',
-    border: 'border-slate-200 dark:border-slate-700/50',
-  },
+const SUBJECT_OPTIONS = [
+  { value: 'project', label: '💼 Project Inquiry' },
+  { value: 'freelance', label: '💰 Freelance Opportunity' },
+  { value: 'internship', label: '🎓 Internship / Job Offer' },
+  { value: 'collaboration', label: '🤝 Collaboration' },
+  { value: 'other', label: '💬 Other' },
 ]
 
-// ── Field config ───────────────────────────────────────────────────────────────
-const FIELDS = [
-  { name: 'from_name',  label: 'Full Name',     type: 'text',  placeholder: 'Jane Smith',           required: true  },
-  { name: 'from_email', label: 'Email Address', type: 'email', placeholder: 'jane@example.com',     required: true  },
-  { name: 'subject',    label: 'Subject',       type: 'text',  placeholder: "What's this about?",   required: true  },
-]
+const MAX_MESSAGE_LENGTH = 1000
 
-// ── Validation ─────────────────────────────────────────────────────────────────
-function validate({ from_name, from_email, subject, message }) {
-  const errors = {}
-  if (!from_name.trim())            errors.from_name  = 'Name is required.'
-  if (!from_email.trim())           errors.from_email = 'Email is required.'
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from_email))
-                                    errors.from_email = 'Enter a valid email address.'
-  if (!subject.trim())              errors.subject    = 'Subject is required.'
-  if (!message.trim())              errors.message    = 'Message is required.'
-  else if (message.trim().length < 20)
-                                    errors.message    = 'Message must be at least 20 characters.'
-  return errors
+// ── Floating Label Input ──
+const FloatingLabelInput = ({ label, name, type = 'text', required, value, onChange }) => {
+    return (
+        <div className="relative">
+            <input
+                id={name}
+                name={name}
+                type={type}
+                placeholder=" "
+                autoComplete="off"
+                required={required}
+                value={value}
+                onChange={onChange}
+                className="w-full px-4 py-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border-2 transition-all text-slate-900 dark:text-slate-100 placeholder:text-transparent peer border-cyan-400/20 dark:border-cyan-500/20 focus:border-cyan-500"
+            />
+            <label
+                htmlFor={name}
+                className="absolute left-4 transition-all pointer-events-none font-mono text-sm top-3 text-slate-500 dark:text-slate-400 peer-placeholder-shown:top-3 peer-focus:top-1 peer-focus:text-cyan-500 dark:peer-focus:text-cyan-400 peer-focus:text-xs"
+            >
+                {label}
+            </label>
+        </div>
+    )
 }
 
-// ── Contact info card ──────────────────────────────────────────────────────────
-function ContactCard({ icon: Icon, label, value, href, color, bg, border }) {
-  const inner = (
-    <div className={`flex items-center gap-4 p-4 rounded-2xl border
-                     ${bg} ${border}
-                     hover:shadow-md hover:-translate-y-0.5
-                     transition-all duration-200 group cursor-pointer`}>
-      <div className={`flex-shrink-0 w-11 h-11 rounded-xl bg-gradient-to-br ${color}
-                       flex items-center justify-center shadow-sm
-                       group-hover:scale-110 transition-transform duration-200`}>
-        <Icon size={17} className="text-white" />
-      </div>
-      <div className="min-w-0">
-        <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">{label}</p>
-        <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate mt-0.5">{value}</p>
-      </div>
-    </div>
-  )
+// ── Contact Card (Email, GitHub, LinkedIn) ──
+const ContactCardClickable = ({ icon: Icon, label, value, action, color }) => {
+  const [copied, setCopied] = useState(false)
 
-  return href ? (
-    <a href={href} target={href.startsWith('http') ? '_blank' : undefined}
-       rel="noopener noreferrer">
-      {inner}
-    </a>
-  ) : (
-    <div>{inner}</div>
-  )
-}
-
-// ── Form field ─────────────────────────────────────────────────────────────────
-function Field({ label, name, type = 'text', placeholder, value, onChange, error, touched }) {
-  const invalid = touched && error
-  return (
-    <div>
-      <label htmlFor={name} className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-        {label} <span className="text-red-500">*</span>
-      </label>
-      <input
-        id={name}
-        name={name}
-        type={type}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        autoComplete={name === 'from_email' ? 'email' : name === 'from_name' ? 'name' : 'off'}
-        className={`w-full px-4 py-3 rounded-xl text-sm
-                    bg-slate-50 dark:bg-slate-800/60
-                    text-slate-900 dark:text-slate-100
-                    placeholder:text-slate-400 dark:placeholder:text-slate-500
-                    border transition-all duration-200 outline-none
-                    focus:ring-2 focus:ring-primary-400/30 dark:focus:ring-primary-500/30
-                    ${invalid
-                      ? 'border-red-400 dark:border-red-500 focus:border-red-400'
-                      : 'border-slate-200 dark:border-slate-700/60 focus:border-primary-400 dark:focus:border-primary-500'
-                    }`}
-      />
-      {invalid && (
-        <p className="mt-1 text-xs text-red-500 dark:text-red-400 flex items-center gap-1">
-          <span className="w-1 h-1 rounded-full bg-red-500 inline-block" />{error}
-        </p>
-      )}
-    </div>
-  )
-}
-
-// ── Main section ───────────────────────────────────────────────────────────────
-const EMPTY = { from_name: '', from_email: '', subject: '', message: '' }
-
-export default function Contact() {
-  const [form,    setForm]    = useState(EMPTY)
-  const [errors,  setErrors]  = useState({})
-  const [touched, setTouched] = useState({})
-  const [sending, setSending] = useState(false)
-  const [sent,    setSent]    = useState(false)
-  const formRef               = useRef(null)
-
-  function handleChange(e) {
-    const { name, value } = e.target
-    setForm((prev) => ({ ...prev, [name]: value }))
-    if (touched[name]) {
-      const errs = validate({ ...form, [name]: value })
-      setErrors((prev) => ({ ...prev, [name]: errs[name] }))
+  const handleClick = () => {
+    if (action === 'copy') {
+      navigator.clipboard.writeText(value)
+      setCopied(true)
+      toast.success(`Copied ${label} to clipboard!`, {
+        position: 'bottom-center',
+        className: 'font-mono text-sm bg-bg-tertiary text-text-primary border border-neon-cyan/50',
+      });
+      setTimeout(() => setCopied(false), 2000)
+    } else if (action === 'open') {
+      window.open(value, '_blank')
     }
   }
 
-  function handleBlur(e) {
-    const { name } = e.target
-    setTouched((prev) => ({ ...prev, [name]: true }))
-    const errs = validate(form)
-    setErrors((prev) => ({ ...prev, [name]: errs[name] }))
+  const colorClasses = {
+    cyan: 'text-cyan-400 bg-cyan-500/10 border-cyan-500/30',
+    purple: 'text-purple-400 bg-purple-500/10 border-purple-500/30',
+    green: 'text-green-400 bg-green-500/10 border-green-500/30',
   }
 
-  async function handleSubmit(e) {
+  const bgColor = colorClasses[color] || colorClasses.cyan
+
+  return (
+    <motion.button
+      onClick={handleClick}
+      whileHover={{ scale: 1.03, y: -3 }}
+      whileTap={{ scale: 0.98 }}
+      className={`w-full p-4 rounded-lg border hover:shadow-lg transition-all text-left group ${bgColor} hover:border-current`}
+    >
+      <div className="flex items-center gap-4">
+        <div className={`p-3 rounded-lg`}>
+          <Icon size={22} />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-xs text-text-tertiary font-mono uppercase tracking-wider">{label}</p>
+          <p className="text-sm text-text-primary truncate font-semibold">{value.replace('https://', '')}</p>
+        </div>
+        {action === 'copy' && (
+          copied ? <Check size={18} className="text-green-400" /> : <Copy size={18} className="text-text-tertiary" />
+        )}
+      </div>
+    </motion.button>
+  )
+}
+
+// ── vCard QR Code ──
+const VCardQRCode = () => {
+  const [isDownloaded, setIsDownloaded] = useState(false)
+  const qrCodeRef = useRef(null)
+
+  const vCardData = `BEGIN:VCARD
+VERSION:3.0
+FN:${personalInfo.name}
+TITLE:${personalInfo.title}
+EMAIL:${personalInfo.email}
+TEL;TYPE=work,voice:${personalInfo.phone}
+ADR;TYPE=work:;;${personalInfo.location};;;
+URL:${personalInfo.website}
+ORG:Elder AI
+END:VCARD`
+
+  const downloadQRCode = () => {
+    const svgElement = qrCodeRef.current.querySelector('svg')
+    const svgData = new XMLSerializer().serializeToString(svgElement)
+    const canvas = document.createElement('canvas')
+    const ctx = canvas.getContext('2d')
+    const img = new Image()
+
+    img.onload = () => {
+      canvas.width = img.width
+      canvas.height = img.height
+      ctx.drawImage(img, 0, 0)
+      const pngFile = canvas.toDataURL('image/png')
+      const downloadLink = document.createElement('a')
+      downloadLink.download = 'Mahesh_Thatiparthi_vCard.png'
+      downloadLink.href = pngFile
+      downloadLink.click()
+      setIsDownloaded(true)
+      setTimeout(() => setIsDownloaded(false), 2000)
+    }
+    img.src = 'data:image/svg+xml;base64,' + btoa(svgData)
+  }
+
+  return (
+    <div className="text-center p-6 bg-bg-tertiary/50 rounded-lg border border-border-color">
+      <h3 className="font-bold text-text-primary mb-2">Scan to Connect</h3>
+      <p className="text-xs text-text-secondary font-mono mb-4">Add me to your contacts</p>
+      <div ref={qrCodeRef} className="flex justify-center p-2 bg-white rounded-md">
+        <QRCode
+          value={vCardData}
+          size={160}
+          bgColor="#FFFFFF"
+          fgColor="#0D1117"
+          level="Q"
+        />
+      </div>
+      <motion.button
+        onClick={downloadQRCode}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        className="w-full mt-4 flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-neon-cyan/20 text-neon-cyan hover:bg-neon-cyan/40 transition-colors text-sm font-mono"
+      >
+        {isDownloaded ? <Check size={16} /> : <Download size={16} />}
+        {isDownloaded ? 'Downloaded!' : 'Download QR'}
+      </motion.button>
+    </div>
+  )
+}
+
+const GlassCard = ({ children }) => (
+    <div className="p-8 rounded-xl border-2 border-cyan-500/20 dark:border-cyan-500/20 bg-slate-50 dark:bg-slate-900/50 backdrop-blur-sm">
+      {children}
+    </div>
+  );
+
+// ── Main Contact Page Component ──
+const Contact = () => {
+  const form = useRef()
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [formData, setFormData] = useState({
+    user_name: '',
+    user_email: '',
+    subject: '',
+    message: '',
+  });
+
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const sendEmail = (e) => {
     e.preventDefault()
+    setIsSubmitting(true)
 
-    // Mark all touched & validate
-    const allTouched = Object.fromEntries(Object.keys(EMPTY).map((k) => [k, true]))
-    setTouched(allTouched)
-    const errs = validate(form)
-    setErrors(errs)
-    if (Object.keys(errs).length) return
+    const toastId = toast.loading('Sending message...', {
+      position: 'bottom-center',
+      className: 'font-mono text-sm bg-bg-tertiary text-text-primary border border-border-color',
+    });
 
-    const serviceId  = import.meta.env.VITE_EMAILJS_SERVICE_ID
-    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
-    const publicKey  = import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+    const templateParams = {
+      ...formData,
+      to_email: 'thatiparthimahesh31@gmail.com', // Explicitly set recipient
+    };
 
-    if (!serviceId || !templateId || !publicKey ||
-        serviceId === 'your_service_id') {
-      toast.error('EmailJS is not configured yet. Add your keys to .env')
-      return
-    }
-
-    setSending(true)
-    try {
-      await emailjs.sendForm(serviceId, templateId, formRef.current, publicKey)
-      setSent(true)
-      trackContactSubmit('success')
-      setForm(EMPTY)
-      setTouched({})
-      setErrors({})
-      toast.success("Message sent! I'll get back to you soon 🎉", { duration: 5000 })
-    } catch {
-      toast.error('Failed to send message. Please try again or email me directly.')
-    } finally {
-      setSending(false)
-    }
-  }
+    emailjs
+      .send(
+        import.meta.env.VITE_EMAILJS_SERVICE_ID,
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+        templateParams,
+        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+      )
+      .then(
+        () => {
+          toast.success('Message sent successfully!', { id: toastId });
+          setFormData({ user_name: '', user_email: '', subject: '', message: '' });
+          trackContactSubmit(formData.subject);
+        },
+        (error) => {
+          toast.error(`Failed: ${error.text}. Check console.`, { id: toastId });
+          console.error('EMAILJS ERROR:', error);
+        }
+      )
+      .finally(() => {
+        setIsSubmitting(false)
+      });
+  };
 
   return (
-    <section className="relative min-h-screen pt-28 pb-24 bg-white dark:bg-slate-950 overflow-hidden">
+    <motion.div
+      id="contact"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      transition={{ duration: 0.5 }}
+      className="max-w-6xl mx-auto py-12 px-4"
+    >
+      <header className="text-center mb-12">
+        <h1 className="text-4xl md:text-5xl font-bold text-text-primary tracking-tighter">Get in Touch</h1>
+        <p className="mt-4 text-lg text-text-secondary max-w-2xl mx-auto">
+          I'm always open to discussing new projects, freelance opportunities, or ideas for collaboration.
+        </p>
+      </header>
 
-      {/* Decorative blobs */}
-      <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary-300/10 dark:bg-primary-500/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-80 h-80 bg-accent/10 dark:bg-accent/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="grid md:grid-cols-3 gap-8">
+        {/* Left Column: Contact Info & QR */}
+        <div className="md:col-span-1 space-y-6">
+          <ContactCardClickable icon={Mail} label="Email" value={personalInfo.email} action="copy" color="cyan" />
+          <ContactCardClickable icon={Github} label="GitHub" value={personalInfo.social.github} action="open" color="purple" />
+          <ContactCardClickable icon={Linkedin} label="LinkedIn" value={personalInfo.social.linkedin} action="open" color="green" />
+          <VCardQRCode />
+        </div>
 
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
+        {/* Right Column: Contact Form */}
+        <div className="md:col-span-2">
+          <GlassCard>
+            <form ref={form} onSubmit={sendEmail} className="p-8 space-y-6">
+              <h2 className="text-2xl font-bold text-text-primary">Send me a message</h2>
+              
+              <div className="grid sm:grid-cols-2 gap-6">
+                <FloatingLabelInput label="Your Name" name="user_name" type="text" required value={formData.user_name} onChange={handleInputChange} />
+                <FloatingLabelInput label="Your Email" name="user_email" type="email" required value={formData.user_email} onChange={handleInputChange} />
+              </div>
 
-        {/* ── Heading ── */}
-        <HeadingReveal className="text-center mb-16">
-          <p className="section-subheading">Don't be a stranger</p>
-          <h2 className="section-heading">
-            Get In <span className="text-gradient">Touch</span>
-          </h2>
-          <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-gradient-to-r from-primary-500 to-accent" />
-        </HeadingReveal>
-
-        {/* ── Two-column layout ── */}
-        <div className="grid md:grid-cols-[5fr_7fr] gap-10 lg:gap-14 items-start">
-
-          {/* ── LEFT: contact info ── */}
-          <div className="space-y-4">
-            <FadeUp className="mb-6">
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">
-                Let's work together
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                I'm currently open to full-time roles, freelance projects, and
-                open-source collaboration. Whether you have a project in mind or
-                just want to say hi — my inbox is always open!
-              </p>
-            </FadeUp>
-
-            <StaggerList className="space-y-4">
-              {contactCards.map((card) => (
-                <StaggerItem key={card.label}>
-                  <ContactCard {...card} />
-                </StaggerItem>
-              ))}
-            </StaggerList>
-
-            {/* Availability badge */}
-            <FadeUp delay={0.3} className="mt-6 inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl
-                             bg-emerald-50 dark:bg-emerald-900/20
-                             border border-emerald-200 dark:border-emerald-700/50">
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-              </span>
-              <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-                Available for new opportunities
-              </span>
-            </FadeUp>
-          </div>
-
-          {/* ── RIGHT: contact form ── */}
-          <SlideIn direction="right">
-          <div>
-            <div className="bg-white dark:bg-slate-900/80 rounded-2xl border
-                            border-slate-200 dark:border-slate-700/60
-                            shadow-xl shadow-slate-200/60 dark:shadow-black/30 p-6 sm:p-8">
-
-              {sent ? (
-                /* ── Success state ── */
-                <div className="flex flex-col items-center justify-center py-10 text-center gap-4">
-                  <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-900/40
-                                  flex items-center justify-center">
-                    <FaCheck size={26} className="text-emerald-500" />
-                  </div>
-                  <div>
-                    <p className="text-lg font-bold text-slate-900 dark:text-white">Message Sent!</p>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-                      Thanks for reaching out. I'll reply within 24 hours.
-                    </p>
-                  </div>
-                  <button
-                    onClick={() => setSent(false)}
-                    className="mt-2 text-sm text-primary-500 hover:text-primary-600 font-semibold
-                               underline underline-offset-2 transition-colors"
-                  >
-                    Send another message
-                  </button>
-                </div>
-              ) : (
-                /* ── Form ── */
-                <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-5">
-                  <input type="hidden" name="reply_to" value={form.from_email} />
-
-                  {/* Single-line fields */}
-                  {FIELDS.map((f) => (
-                    <Field
-                      key={f.name}
-                      {...f}
-                      value={form[f.name]}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      error={errors[f.name]}
-                      touched={touched[f.name]}
-                    />
+              <div>
+                <select 
+                  name="subject" 
+                  value={formData.subject}
+                  onChange={handleInputChange}
+                  required
+                  className="w-full px-4 py-3 rounded-lg bg-bg-tertiary border border-border-color text-text-primary font-mono text-sm focus:border-neon-cyan focus:ring-neon-cyan/50"
+                >
+                  <option value="" disabled>Select a subject...</option>
+                  {SUBJECT_OPTIONS.map(opt => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
                   ))}
+                </select>
+              </div>
 
-                  {/* Message textarea */}
-                  <div>
-                    <label htmlFor="message"
-                           className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                      Message <span className="text-red-500">*</span>
-                    </label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      rows={5}
-                      value={form.message}
-                      onChange={handleChange}
-                      onBlur={handleBlur}
-                      placeholder="Tell me about your project, idea, or just say hi…"
-                      className={`w-full px-4 py-3 rounded-xl text-sm resize-none
-                                  bg-slate-50 dark:bg-slate-800/60
-                                  text-slate-900 dark:text-slate-100
-                                  placeholder:text-slate-400 dark:placeholder:text-slate-500
-                                  border transition-all duration-200 outline-none
-                                  focus:ring-2 focus:ring-primary-400/30 dark:focus:ring-primary-500/30
-                                  ${touched.message && errors.message
-                                    ? 'border-red-400 dark:border-red-500 focus:border-red-400'
-                                    : 'border-slate-200 dark:border-slate-700/60 focus:border-primary-400 dark:focus:border-primary-500'
-                                  }`}
-                    />
-                    <div className="flex items-center justify-between mt-1">
-                      {touched.message && errors.message ? (
-                        <p className="text-xs text-red-500 dark:text-red-400 flex items-center gap-1">
-                          <span className="w-1 h-1 rounded-full bg-red-500 inline-block" />
-                          {errors.message}
-                        </p>
-                      ) : <span />}
-                      <span className={`text-xs font-mono ${
-                        form.message.length < 20
-                          ? 'text-slate-400'
-                          : 'text-emerald-500'
-                      }`}>
-                        {form.message.length} / 20 min
-                      </span>
-                    </div>
-                  </div>
+              <div>
+                <textarea
+                  name="message"
+                  placeholder="Your message..."
+                  rows="6"
+                  maxLength={MAX_MESSAGE_LENGTH}
+                  required
+                  value={formData.message}
+                  onChange={handleInputChange}
+                  className="w-full px-4 py-3 rounded-lg bg-bg-tertiary border border-border-color text-text-primary font-mono text-sm focus:border-neon-cyan focus:ring-neon-cyan/50"
+                ></textarea>
+              </div>
 
-                  {/* Submit */}
-                  <button
-                    type="submit"
-                    disabled={sending}
-                    className="w-full inline-flex items-center justify-center gap-2
-                               py-3.5 px-6 rounded-xl text-sm font-bold text-white
-                               bg-primary-500 hover:bg-primary-600
-                               disabled:opacity-60 disabled:cursor-not-allowed
-                               shadow-lg shadow-primary-500/25 hover:shadow-primary-500/40
-                               active:scale-[0.98] transition-all duration-200"
-                  >
-                    {sending ? (
-                      <>
-                        <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" />
-                        Sending…
-                      </>
-                    ) : (
-                      <>
-                        <FaPaperPlane size={13} />
-                        Send Message
-                      </>
-                    )}
-                  </button>
-
-                  <p className="text-center text-xs text-slate-400 dark:text-slate-500">
-                    Your message is sent directly to my inbox via{' '}
-                    <a href="https://emailjs.com" target="_blank" rel="noopener noreferrer"
-                       className="text-primary-500 hover:underline">EmailJS</a>.
-                    No spam, ever.
-                  </p>
-                </form>
-              )}
-            </div>
-          </div>
-          </SlideIn>
-
+              <div className="flex items-center justify-end">
+                <motion.button
+                  type="submit"
+                  disabled={isSubmitting}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-neon-cyan text-bg-primary font-bold hover:bg-neon-cyan/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isSubmitting ? <Loader className="animate-spin" size={20} /> : <Send size={18} />}
+                  {isSubmitting ? 'Sending...' : 'Send Message'}
+                </motion.button>
+              </div>
+            </form>
+          </GlassCard>
         </div>
       </div>
-    </section>
+    </motion.div>
   )
 }
+
+export default Contact

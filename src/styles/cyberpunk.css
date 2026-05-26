@@ -1,0 +1,158 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .scanline {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.3),
+      rgba(0, 0, 0, 0.3) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    z-index: 9999;
+    opacity: 0.6;
+  }
+
+  .glitch-text {
+    animation: glitch 1.5s infinite;
+  }
+
+  .neon-border {
+    box-shadow: 0 0 5px var(--neon-cyan), 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan);
+  }
+
+  .cyber-grid {
+    background-image:
+      linear-gradient(var(--neon-cyan) 1px, transparent 1px),
+      linear-gradient(90deg, var(--neon-cyan) 1px, transparent 1px);
+    background-size: 40px 40px;
+    background-position: -1px -1px;
+    animation: grid-pan 10s linear infinite;
+  }
+
+  .hologram {
+    animation: hologram-flicker 5s infinite;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hologram::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 245, 255, 0.2), transparent);
+    animation: hologram-shimmer 3s infinite;
+  }
+
+  .neon-cursor {
+    cursor: crosshair;
+  }
+}
+
+@keyframes glitch {
+  0%, 100% {
+    text-shadow:
+      -1.5px -1.5px 0 var(--neon-pink),
+      1.5px 1.5px 0 var(--neon-green);
+    clip-path: inset(0);
+  }
+  25% {
+    clip-path: inset(0.5em 0 0.2em 0);
+  }
+  50% {
+    clip-path: inset(0.2em 0 0.8em 0);
+  }
+  75% {
+    clip-path: inset(0.8em 0 0.1em 0);
+  }
+}
+
+@keyframes grid-pan {
+  from { background-position: 0 0; }
+  to { background-position: 40px 40px; }
+}
+
+@keyframes hologram-flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.95; }
+  52% { opacity: 1; }
+  55% { opacity: 0.98; }
+  56% { opacity: 1; }
+}
+
+@keyframes hologram-shimmer {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* ── Noise Texture Overlay ── */
+@layer utilities {
+  .noise-overlay {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .noise-overlay::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' result='noise' /%3E%3C/filter%3E%3Crect width='400' height='400' fill='%23000' /%3E%3Crect width='400' height='400' fill='%23fff' filter='url(%23noiseFilter)' opacity='0.03' /%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+}
+
+/* ── Neon Divider ── */
+@layer components {
+  .neon-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--neon-cyan), transparent);
+    box-shadow: 0 0 10px var(--neon-cyan);
+  }
+
+  .neon-divider-pulse {
+    @apply neon-divider;
+    animation: neon-pulse 3s ease-in-out infinite;
+  }
+}
+
+@keyframes neon-pulse {
+  0%, 100% {
+    opacity: 0.5;
+    box-shadow: 0 0 10px var(--neon-cyan);
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 20px var(--neon-cyan);
+  }
+}
+
+/* ── Reduced Motion Respect ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .glitch-text,
+  .hologram,
+  .cyber-grid,
+  .neon-divider-pulse {
+    animation: none !important;
+  }
+}

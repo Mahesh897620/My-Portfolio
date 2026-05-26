@@ -8,6 +8,18 @@ export default {
   theme: {
     extend: {
       colors: {
+        'bg-primary': 'var(--bg-primary)',
+        'bg-secondary': 'var(--bg-secondary)',
+        'bg-card': 'var(--bg-card)',
+        'text-primary': 'var(--text-primary)',
+        'text-secondary': 'var(--text-secondary)',
+        'text-muted': 'var(--text-muted)',
+        neon: {
+          cyan: 'var(--neon-cyan)',
+          purple: 'var(--neon-purple)',
+          green: 'var(--neon-green)',
+          pink: 'var(--neon-pink)',
+        },
         // All primary/accent shades point at CSS custom properties so that
         // swapping data-color-theme on <html> re-skins the entire UI instantly,
         // with full Tailwind opacity-modifier support (bg-primary-500/30, etc.)
@@ -26,6 +38,10 @@ export default {
         accent: 'rgb(var(--accent) / <alpha-value>)',
         dark: '#0f172a',
         muted: '#64748b',
+      },
+      boxShadow: {
+        'glow-cyan': 'var(--glow-cyan)',
+        'glow-purple': 'var(--glow-purple)',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],
